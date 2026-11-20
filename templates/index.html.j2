@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BOGO Freaks{% if current != "index.html" %} · store {{ store }}{% endif %}</title>
+  <meta name="description" content="Every Publix buy-one-get-one-free (BOGO) deal from this week's ad, in a plain text list updated weekly.">
+  <style>
+    body { 
+      /* font */
+      font-family: monospace; max-width: 60em; font-size: 1.2em;
+      /* spacing */
+      margin: auto; padding: 1em; 
+      /* color scheme - solarized https://ethanschoonover.com/solarized/ */
+      background-color: #fdf6e3; color: #586e75;
+      }
+    table { border-collapse: collapse; width: 100% }
+    td, th { padding: .2em .5em; text-align: left }
+    tr.cat th { padding-top: 1em; border-bottom: 1px solid #657b83; }
+  </style>
+</head>
+<body>
+  <h1>BOGO Freaks</h1>
+  <p>{{ count }} BOGO deals · store {{ store }} · updated {{ scraped_at }}</p>
+  <table>
+    <thead>
+      <tr><th>Item</th><th>Ends</th></tr>
+    </thead>
+    <tbody>
+    {%- for category, items in deals | groupby("category") %}
+      <tr class="cat"><th colspan="3">{{ category }}</th></tr>
+      {%- for d in items %}
+      <tr>
+      {# decode HTML entities in the item name #}
+        <td>{{ d.name | safe }}</td>
+        <td>{{ d.valid_to or "" }}</td>
+      </tr>
+      {%- endfor %}
+    {%- endfor %}
+    </tbody>
+  </table>
+  <hr>
+  <footer>
+    <small>All data scraped without permission from Publix, who is unaffiliated with this site.</small>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,12 @@
+.env
+site/
+data/
+.DS_Store
+# ignore commmon python generated files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# ignore virtual environment
+.venv/
