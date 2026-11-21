@@ -1,14 +1,14 @@
 .PHONY: scrape build sync
 
 scrape:
-	uv run python scrape.py
+	uv run --env-file .env python scrape.py
 
 build:
-	uv run python build.py
+	uv run --env-file .env python build.py
 
 sync:
-	uv run python sync.py
+	uv run --env-file .env python sync.py
 
-build-sync:
+update:
+	@$(MAKE) scrape
 	@$(MAKE) build
-	@$(MAKE) sync

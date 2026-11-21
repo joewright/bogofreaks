@@ -18,6 +18,28 @@ env = Environment(
 def main():
     pages = [{"store": s, "file": f} for s, f in STORES.items()]
     (ROOT / "site").mkdir(exist_ok=True)
+    # there's a store with 215 deals, one with 217, and another with 221.
+    # list which stores have deals that others do not
+    known_deals_by_store = {}
+    for store, filename in STORES.items():
+        if store not in ['1825', '1647']:
+            continue
+        src = ROOT / "data" / f"deals-{store}.json"
+        if not src.exists():
+            continue
+        data = json.loads(src.read_text())
+        known_deals_by_store[store] = [item.get('name') for item in data.get("deals", [])]
+
+    unique_deals_by_store = {}
+    for store, deals in known_deals_by_store.items():
+        other_deals = [
+            d for s, ds in known_deals_by_store.items() if s != store for d in ds
+        ]
+        unique_deals_by_store[store] = [
+            d for d in deals if d not in other_deals
+        ]
+        print(f"{store} has {len(unique_deals_by_store[store])} unique deals")
+        
     for store, filename in STORES.items():
         src = ROOT / "data" / f"deals-{store}.json"
         if not src.exists():

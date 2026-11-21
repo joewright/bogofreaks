@@ -9,13 +9,12 @@ import requests
 
 from config import STORES
 
-API = "https://services.publix.com/api/v4/savings"
+PUBLIX_API = "https://services.publix.com/api/v4/savings"
 UA_API = "https://www.useragents.me/api"
 FALLBACK_UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
-OUT = "data/deals.json"
 
 
 def random_user_agent():
@@ -49,7 +48,7 @@ def fetch(store, user_agent):
         "Accept-Language": "en-US,en;q=0.9",
         "Referer": "https://www.publix.com/",
     }
-    r = requests.get(API, params=params, headers=headers, timeout=30)
+    r = requests.get(PUBLIX_API, params=params, headers=headers, timeout=30)
     r.raise_for_status()
     return r.json().get("Savings", [])
 
