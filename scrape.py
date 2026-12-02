@@ -1,9 +1,9 @@
+import asyncio
 import datetime
 import json
 import os
 import random
 import re
-import time
 
 import requests
 
@@ -104,14 +104,19 @@ def scrape_store(store, user_agent):
     print(f"store {store}: {len(deals)} BOGO deals -> {out}")
 
 
-def main():
+async def scrape_store_delayed(store, user_agent):
+    await asyncio.sleep(random.uniform(2, 5))
+    await asyncio.to_thread(scrape_store, store, user_agent)
+
+
+async def main():
     os.makedirs("data", exist_ok=True)
-    user_agent = random_user_agent()
-    for i, store in enumerate(STORES):
-        if i:
-            time.sleep(random.uniform(2, 5))
-        scrape_store(store, user_agent)
+    user_agent = await asyncio.to_thread(random_user_agent)
+
+    async with asyncio.TaskGroup() as tasks:
+        for store in STORES:
+            tasks.create_task(scrape_store_delayed(store, user_agent))
 
 
 if __name__ == "__main__":
-    main()
+    asyncio.run(main())

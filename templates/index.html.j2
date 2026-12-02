@@ -39,6 +39,15 @@
     {%- endfor %}
     </tbody>
   </table>
+  {% if unique_deals %}
+  <hr>
+  <h2>Unique Deals at store {{ store }}</h2>
+  <ul>
+  {% for deal in unique_deals %}
+    <li>{{ deal | safe }}</li>
+  {% endfor %}
+  </ul>
+  {% endif %}
   <hr>
   <footer>
     <small>All data scraped without permission from Publix, who is unaffiliated with this site.</small>

@@ -22,24 +22,23 @@ def main():
     # list which stores have deals that others do not
     known_deals_by_store = {}
     for store, filename in STORES.items():
-        if store not in ['1825', '1647']:
+        if store not in ["1825", "1647"]:
             continue
         src = ROOT / "data" / f"deals-{store}.json"
         if not src.exists():
             continue
         data = json.loads(src.read_text())
-        known_deals_by_store[store] = [item.get('name') for item in data.get("deals", [])]
+        known_deals_by_store[store] = [
+            item.get("name") for item in data.get("deals", [])
+        ]
 
     unique_deals_by_store = {}
     for store, deals in known_deals_by_store.items():
         other_deals = [
             d for s, ds in known_deals_by_store.items() if s != store for d in ds
         ]
-        unique_deals_by_store[store] = [
-            d for d in deals if d not in other_deals
-        ]
-        print(f"{store} has {len(unique_deals_by_store[store])} unique deals")
-        
+        unique_deals_by_store[store] = [d for d in deals if d not in other_deals]
+
     for store, filename in STORES.items():
         src = ROOT / "data" / f"deals-{store}.json"
         if not src.exists():
@@ -47,7 +46,10 @@ def main():
             continue
         data = json.loads(src.read_text())
         html = env.get_template("index.html.j2").render(
-            **data, pages=pages, current=filename
+            **data,
+            pages=pages,
+            current=filename,
+            unique_deals=unique_deals_by_store.get(store, []),
         )
         out = ROOT / "site" / filename
         out.write_text(html, encoding="utf-8")
